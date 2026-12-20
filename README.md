@@ -33,6 +33,7 @@ sudo deb-get upgrade
 | 软件名 (APP) | 上游来源 | 基础安装命令 |
 | :--- | :--- | :--- |
 | `anicraft` | [storytold/anicraft](https://github.com/storytold/anicraft) | `sudo deb-get install anicraft` |
+| `antigravity-app` | [antigravity.google](https://antigravity.google) | `sudo deb-get install antigravity-app` |
 | `anyzone` | [eallion/anyzone](https://github.com/eallion/anyzone) | `sudo deb-get install anyzone` |
 | `artcraft-launcher` | [storytold/craft-launcher](https://github.com/storytold/craft-launcher) | `sudo deb-get install artcraft-launcher` |
 | `brows3` | [rgcsekaraa/brows3](https://github.com/rgcsekaraa/brows3) | `sudo deb-get install brows3` |
@@ -205,6 +206,15 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
   sudo deb-get install soundcraft
   sudo deb-get install stencilcraft-nightly
   sudo deb-get install texturecraft
+  ```
+
+### 5. Antigravity App：官方 tarball 包装为 deb
+* **特性说明**：deb-get 官方 `01-main` 仍保留 `antigravity` 包，但其脚本按旧版 `.deb` 资产匹配；Google 现在只为 Antigravity App 2.x 发布 Linux tarball，导致官方脚本取不到 URL。本仓库以独立包名 `antigravity-app` 维护，从 Google 官方下载页读取 tarball 链接，在 `post_download` 阶段包装为 deb。
+* **兼容处理**：2.42.0 起 Linux 主程序由 `antigravity` 改名为 `antigravity-app`；包内保留 `/opt/Antigravity/antigravity` → `/opt/Antigravity/antigravity-app` 兼容链接，旧桌面项和启动脚本仍可工作。新包通过 `Conflicts`/`Replaces` 替换官方 `antigravity`，并清理 deb-get 的旧跟踪项。
+* **有意覆盖**：`antigravity-app` 已登记在 `eallion/overrides`，表示与官方 `01-main` 的 `antigravity` 是同一软件但采用本仓库实现；本地执行 `scripts/check-upstream` 会将其列为有意覆盖。由于包名不同，新的 workflow（按包名对比）不会把它当作重名报告。
+* **安装方式**：
+  ```bash
+  sudo deb-get install antigravity-app
   ```
 ---
 

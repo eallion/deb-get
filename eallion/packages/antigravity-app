@@ -1,0 +1,73 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+
+# 官方 01-main 的 antigravity 脚本仍按 .deb 匹配，而 Google 现在只发布 tarball，
+# 因此本仓库用 antigravity-app 单独维护，从 Google 官方下载页取 tarball 后包装为 deb。
+get_website "https://antigravity.google/download/?os=linux"
+
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        amd64) TARGET_ARCH="x64" ;;
+        arm64) TARGET_ARCH="arm" ;;
+        *) TARGET_ARCH="" ;;
+    esac
+
+    if [ -n "${TARGET_ARCH}" ]; then
+        URL=$(grep -oE "https://storage\.googleapis\.com/antigravity-public/antigravity-hub/[0-9.]+(-[0-9]+)?/linux-${TARGET_ARCH}/Antigravity\.tar\.gz" "${CACHE_FILE}" 2>/dev/null | head -n 1)
+        VERSION_PUBLISHED=$(grep -oE 'antigravity-hub/[0-9.]+' <<< "${URL}" | cut -d/ -f2)
+    fi
+fi
+
+FILE="antigravity-app.deb"
+
+post_download() {
+    local tmp src
+    tmp=$(mktemp -d) || return 1
+    tar -xzf "${CACHE_DIR}/${FILE}" -C "${tmp}" || { rm -rf "${tmp}"; return 1; }
+
+    src=$(find "${tmp}" -mindepth 1 -maxdepth 1 -type d -name 'Antigravity-*' | head -n 1)
+    [ -n "${src}" ] || { rm -rf "${tmp}"; return 1; }
+
+    mkdir -p "${tmp}/pkg/DEBIAN" "${tmp}/pkg/opt/Antigravity" "${tmp}/pkg/usr/share/applications" || { rm -rf "${tmp}"; return 1; }
+    cp -a "${src}/." "${tmp}/pkg/opt/Antigravity/" || { rm -rf "${tmp}"; return 1; }
+    chmod 0755 "${tmp}/pkg/opt/Antigravity/antigravity-app" 2>/dev/null || true
+
+    # 2.42.0 起主程序由 antigravity 改名为 antigravity-app；保留旧路径兼容桌面项和脚本。
+    ln -sf antigravity-app "${tmp}/pkg/opt/Antigravity/antigravity" || { rm -rf "${tmp}"; return 1; }
+
+    cat <<EOF > "${tmp}/pkg/DEBIAN/control"
+Package: antigravity-app
+Version: ${VERSION_PUBLISHED}
+Section: net
+Priority: optional
+Architecture: ${HOST_ARCH}
+Maintainer: eallion <eallion@users.noreply.github.com>
+Conflicts: antigravity
+Replaces: antigravity
+Description: Google Antigravity desktop app, packaged from the official Linux tarball.
+EOF
+
+    cat <<'EOF' > "${tmp}/pkg/usr/share/applications/antigravity-app.desktop"
+[Desktop Entry]
+Type=Application
+Name=Antigravity App
+Comment=Google Antigravity desktop app
+Exec=/opt/Antigravity/antigravity-app %U
+Icon=antigravity-app
+Terminal=false
+Categories=Development;
+StartupWMClass=Antigravity
+MimeType=x-scheme-handler/antigravity;
+EOF
+
+    ${ELEVATE} dpkg-deb --build --root-owner-group "${tmp}/pkg" "${CACHE_DIR}/${FILE}" || { rm -rf "${tmp}"; return 1; }
+
+    # 若此前通过 deb-get 安装过官方 01-main 的 antigravity，清理其跟踪项，避免 update 继续报错。
+    ${ELEVATE} sed -i '/^antigravity /d' "${ETC_DIR}/installed" 2>/dev/null || true
+
+    rm -rf "${tmp}"
+}
+
+PRETTY_NAME="Antigravity App"
+WEBSITE="https://antigravity.google"
+SUMMARY="Google Antigravity desktop app, packaged from the official Linux tarball."

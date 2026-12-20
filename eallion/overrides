@@ -1,0 +1,4 @@
+# 有意覆盖上游 01-main 同名包的清单：每行一个包名，可用 # 注释说明原因。
+# antigravity-app 与官方 antigravity 是同一软件；官方脚本按 .deb 匹配已失效，
+# 本仓库改用 Google 官方 tarball 包装为 deb，包名区分维护。
+antigravity-app
