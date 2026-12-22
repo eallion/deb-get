@@ -1,0 +1,153 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+
+case "${HOST_ARCH}" in
+    amd64) TOR_PLATFORM="linux-x86_64" ;;
+    arm64) TOR_PLATFORM="linux-aarch64" ;;
+    *) TOR_PLATFORM="" ;;
+esac
+
+# 启动器版本与 Tor Browser 版本解耦；Tor Browser 自身更新由内置更新器负责。
+VERSION_PUBLISHED="1.0"
+URL="https://aus1.torproject.org/torbrowser/update_3/release/download-${TOR_PLATFORM}.json"
+FILE="tor-browser.deb"
+
+post_download() {
+    local tmp
+    tmp=$(mktemp -d) || return 1
+    mkdir -p "${tmp}/pkg/DEBIAN" "${tmp}/pkg/usr/bin" \
+        "${tmp}/pkg/usr/share/applications" \
+        "${tmp}/pkg/usr/share/icons/hicolor/scalable/apps" || { rm -rf "${tmp}"; return 1; }
+
+    cat > "${tmp}/pkg/usr/bin/tor-browser" <<'LAUNCHER'
+#!/bin/bash
+set -euo pipefail
+
+INSTALL_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/tor-browser"
+TOR_KEY_FPR="EF6E286DDA85EA2A4BA7DE684E2C6E8793298290"
+TOR_KEY_EMAIL="torbrowser@torproject.org"
+META_BASE="https://aus1.torproject.org/torbrowser/update_3/release"
+
+if [ -x "${INSTALL_DIR}/start-tor-browser.desktop" ]; then
+    cd "${INSTALL_DIR}"
+    exec ./start-tor-browser.desktop "$@"
+fi
+
+case "$(uname -m)" in
+    x86_64|amd64) PLATFORM="linux-x86_64" ;;
+    aarch64|arm64) PLATFORM="linux-aarch64" ;;
+    *) echo "tor-browser: unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+esac
+
+tmpdir=$(mktemp -d) || { echo "tor-browser: failed to create temporary directory" >&2; exit 1; }
+cleanup() { rm -rf "${tmpdir}"; }
+trap cleanup EXIT
+
+meta="${tmpdir}/download.json"
+if ! curl -fsSL --connect-timeout 20 --max-time 60 "${META_BASE}/download-${PLATFORM}.json" -o "${meta}"; then
+    echo "tor-browser: failed to download release metadata; check network or https_proxy" >&2
+    exit 1
+fi
+
+binary_url=$(sed -n 's/.*"binary"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "${meta}" | head -n 1)
+sig_url=$(sed -n 's/.*"sig"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "${meta}" | head -n 1)
+version=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "${meta}" | head -n 1)
+if [ -z "${binary_url}" ] || [ -z "${sig_url}" ]; then
+    echo "tor-browser: invalid release metadata" >&2
+    exit 1
+fi
+
+tarball="${tmpdir}/$(basename "${binary_url}")"
+sig="${tmpdir}/$(basename "${sig_url}")"
+
+echo "tor-browser: downloading Tor Browser ${version:-unknown}..." >&2
+if ! curl -fL --connect-timeout 20 --silent --show-error "${binary_url}" -o "${tarball}"; then
+    echo "tor-browser: failed to download Tor Browser; check network or https_proxy" >&2
+    exit 1
+fi
+if ! curl -fsSL --connect-timeout 20 --max-time 60 "${sig_url}" -o "${sig}"; then
+    echo "tor-browser: failed to download signature" >&2
+    exit 1
+fi
+
+export GNUPGHOME="${tmpdir}/gnupg"
+mkdir -m 700 "${GNUPGHOME}"
+if ! gpg --batch --quiet --auto-key-locate nodefault,wkd --locate-keys "${TOR_KEY_EMAIL}" >/dev/null 2>&1; then
+    echo "tor-browser: failed to fetch Tor Browser signing key; check network or https_proxy" >&2
+    exit 1
+fi
+
+if ! gpg --batch --with-colons --list-keys 2>/dev/null | awk -F: -v fpr="${TOR_KEY_FPR}" '$1 == "fpr" && $10 == fpr { found=1 } END { exit !found }'; then
+    echo "tor-browser: signing key fingerprint mismatch" >&2
+    exit 1
+fi
+
+if ! status=$(gpg --batch --status-fd 1 --verify "${sig}" "${tarball}" 2>/dev/null); then
+    echo "tor-browser: GPG signature verification failed" >&2
+    exit 1
+fi
+if ! awk -v fpr="${TOR_KEY_FPR}" '$1 == "[GNUPG:]" && $2 == "VALIDSIG" && $NF == fpr { found=1 } END { exit !found }' <<< "${status}"; then
+    echo "tor-browser: signature was not made by the expected Tor Browser signing key" >&2
+    exit 1
+fi
+
+tar -xJf "${tarball}" -C "${tmpdir}" || { echo "tor-browser: failed to extract archive" >&2; exit 1; }
+src="${tmpdir}/tor-browser"
+if [ ! -x "${src}/start-tor-browser.desktop" ]; then
+    echo "tor-browser: archive layout is unexpected" >&2
+    exit 1
+fi
+
+if [ -e "${INSTALL_DIR}" ]; then
+    echo "tor-browser: ${INSTALL_DIR} exists but is incomplete; remove it and try again" >&2
+    exit 1
+fi
+
+mkdir -p "$(dirname "${INSTALL_DIR}")"
+mv "${src}" "${INSTALL_DIR}"
+rm -rf "${tmpdir}"
+trap - EXIT
+cd "${INSTALL_DIR}"
+exec ./start-tor-browser.desktop "$@"
+LAUNCHER
+    chmod 0755 "${tmp}/pkg/usr/bin/tor-browser" || { rm -rf "${tmp}"; return 1; }
+
+    cat > "${tmp}/pkg/usr/share/applications/tor-browser.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Tor Browser
+Comment=Privacy-focused web browser
+Exec=/usr/bin/tor-browser %U
+Icon=tor-browser
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=text/html;x-scheme-handler/http;x-scheme-handler/https;
+EOF
+
+    cat > "${tmp}/pkg/usr/share/icons/hicolor/scalable/apps/tor-browser.svg" <<'EOF'
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="30" fill="#4b2e83"/>
+  <path d="M18 20h28v8H36v24h-8V28H18z" fill="#ffffff"/>
+</svg>
+EOF
+
+    cat <<EOF > "${tmp}/pkg/DEBIAN/control"
+Package: tor-browser
+Version: ${VERSION_PUBLISHED}
+Section: net
+Priority: optional
+Architecture: ${HOST_ARCH}
+Maintainer: eallion <eallion@users.noreply.github.com>
+Depends: curl, gnupg, xz-utils
+Conflicts: torbrowser-launcher
+Description: Launcher for the official Tor Browser
+ Downloads and verifies the official Tor Browser on first run, then launches it.
+EOF
+
+    ${ELEVATE} dpkg-deb --build --root-owner-group "${tmp}/pkg" "${CACHE_DIR}/${FILE}" || { rm -rf "${tmp}"; return 1; }
+    rm -rf "${tmp}"
+}
+
+PRETTY_NAME="Tor Browser"
+WEBSITE="https://www.torproject.org/"
+SUMMARY="Privacy-focused web browser; launcher downloads and verifies the official release on first run."

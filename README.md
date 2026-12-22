@@ -67,6 +67,8 @@ sudo deb-get upgrade
 | `switch-hosts` | [oldj/switchHosts](https://github.com/oldj/switchHosts) | `sudo deb-get install switch-hosts` |
 | `tailremote` | [LewisOrton/tailremote](https://github.com/LewisOrton/tailremote) | `sudo deb-get install tailremote` |
 | `texturecraft` | [storytold/texturecraft](https://github.com/storytold/texturecraft) | `sudo deb-get install texturecraft` |
+| `tor` | [torproject.org](https://www.torproject.org/) | `sudo deb-get install tor` |
+| `tor-browser` | [torproject.org](https://www.torproject.org/) | `sudo deb-get install tor-browser` |
 | `variety` | [varietywalls/variety](https://github.com/varietywalls/variety) | `sudo deb-get install variety` |
 
 ---
@@ -216,6 +218,25 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
 * **安装方式**：
   ```bash
   sudo deb-get install antigravity-app
+  ```
+
+### 6. Tor Browser：仅打包启动器，浏览器由内置更新器更新
+* **设计说明**：Tor Browser 是便携式应用，程序、配置和数据都在安装目录内，且安装目录必须对运行用户可写；如果把 tar 包直接装到 `/opt`（root 所有），内置更新器会失效。因此本 deb 只包含 `/usr/bin/tor-browser` 启动器和桌面入口，首次运行时由启动器下载官方 tar 包并校验 GPG 签名，解压到 `~/.local/share/tor-browser`，之后直接启动；后续版本更新交给 Tor Browser 内置更新器。
+* **版本与下载**：启动器版本固定为 `1.0`（与 Tor Browser 版本解耦）；启动器运行时从 `https://aus1.torproject.org/torbrowser/update_3/release/download-<platform>.json` 获取当前稳定版与下载地址，支持 `amd64` / `arm64`，并尊重 `https_proxy` 等代理环境变量。
+* **安全校验**：下载后从 WKD 获取 Tor Browser Developers 公钥，校验硬编码指纹 `EF6E286DDA85EA2A4BA7DE684E2C6E8793298290`，再用 `gpg --verify` 确认签名；验签失败不会解压或安装。
+* **依赖与冲突**：`Depends: curl, gnupg, xz-utils`；`Conflicts: torbrowser-launcher`（避免与 Ubuntu universe 的同功能包冲突）。
+* **卸载行为**：`sudo deb-get remove tor-browser` 只删除启动器和桌面入口，`~/.local/share/tor-browser` 中的浏览器和用户数据保留；如需彻底清理，请手动删除该目录。
+* **安装方式**：
+  ```bash
+  sudo deb-get install tor-browser
+  ```
+
+### 7. Tor：Tor Project 官方 APT 源
+* **来源**：使用 Tor Project 官方 APT 仓库 `https://deb.torproject.org/torproject.org`，签名公钥 `A3C4F0F979CAA22CDBA8F512EE8CBC9E886DDD89.asc`。
+* **支持发行版**：Ubuntu `jammy` / `noble` / `resolute`，Debian `bookworm` / `trixie` / `forky` / `sid`。
+* **安装方式**：
+  ```bash
+  sudo deb-get install tor
   ```
 ---
 

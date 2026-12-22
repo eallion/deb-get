@@ -1,0 +1,11 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+CODENAMES_SUPPORTED="jammy noble resolute bookworm trixie forky sid"
+
+ASC_KEY_URL="https://deb.torproject.org/torproject.org/A3C4F0F979CAA22CDBA8F512EE8CBC9E886DDD89.asc"
+APT_LIST_NAME="torproject"
+APT_REPO_URL="https://deb.torproject.org/torproject.org ${UPSTREAM_CODENAME} main"
+
+PRETTY_NAME="Tor"
+WEBSITE="https://www.torproject.org/"
+SUMMARY="The Tor anonymity network daemon."

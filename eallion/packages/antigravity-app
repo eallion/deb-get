@@ -32,6 +32,11 @@ post_download() {
     cp -a "${src}/." "${tmp}/pkg/opt/Antigravity/" || { rm -rf "${tmp}"; return 1; }
     chmod 0755 "${tmp}/pkg/opt/Antigravity/antigravity-app" 2>/dev/null || true
 
+    # Electron 沙箱要求 chrome-sandbox 为 root:root 且 4755；dpkg-deb --root-owner-group 负责属主。
+    if [ -f "${tmp}/pkg/opt/Antigravity/chrome-sandbox" ]; then
+        chmod 4755 "${tmp}/pkg/opt/Antigravity/chrome-sandbox" || { rm -rf "${tmp}"; return 1; }
+    fi
+
     # 2.42.0 起主程序由 antigravity 改名为 antigravity-app；保留旧路径兼容桌面项和脚本。
     ln -sf antigravity-app "${tmp}/pkg/opt/Antigravity/antigravity" || { rm -rf "${tmp}"; return 1; }
 
