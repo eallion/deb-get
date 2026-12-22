@@ -224,6 +224,7 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
 * **设计说明**：Tor Browser 是便携式应用，程序、配置和数据都在安装目录内，且安装目录必须对运行用户可写；如果把 tar 包直接装到 `/opt`（root 所有），内置更新器会失效。因此本 deb 只包含 `/usr/bin/tor-browser` 启动器和桌面入口，首次运行时由启动器下载官方 tar 包并校验 GPG 签名，解压到 `~/.local/share/tor-browser`，之后直接启动；后续版本更新交给 Tor Browser 内置更新器。
 * **版本与下载**：启动器版本固定为 `1.0`（与 Tor Browser 版本解耦）；启动器运行时从 `https://aus1.torproject.org/torbrowser/update_3/release/download-<platform>.json` 获取当前稳定版与下载地址，支持 `amd64` / `arm64`，并尊重 `https_proxy` 等代理环境变量。
 * **安全校验**：下载后从 WKD 获取 Tor Browser Developers 公钥，校验硬编码指纹 `EF6E286DDA85EA2A4BA7DE684E2C6E8793298290`，再用 `gpg --verify` 确认签名；验签失败不会解压或安装。
+* **图标**：使用 Tor Project 官方 Brand Assets 中的 Tor Browser stable SVG 图标（`styleguide.torproject.org/static/images/tor-browser/stable/stable.svg`）。
 * **依赖与冲突**：`Depends: curl, gnupg, xz-utils`；`Conflicts: torbrowser-launcher`（避免与 Ubuntu universe 的同功能包冲突）。
 * **卸载行为**：`sudo deb-get remove tor-browser` 只删除启动器和桌面入口，`~/.local/share/tor-browser` 中的浏览器和用户数据保留；如需彻底清理，请手动删除该目录。
 * **安装方式**：
