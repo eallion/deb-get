@@ -28,7 +28,9 @@ post_download() {
     src=$(find "${tmp}" -mindepth 1 -maxdepth 1 -type d -name 'Antigravity-*' | head -n 1)
     [ -n "${src}" ] || { rm -rf "${tmp}"; return 1; }
 
-    mkdir -p "${tmp}/pkg/DEBIAN" "${tmp}/pkg/opt/Antigravity" "${tmp}/pkg/usr/share/applications" || { rm -rf "${tmp}"; return 1; }
+    mkdir -p "${tmp}/pkg/DEBIAN" "${tmp}/pkg/opt/Antigravity" \
+        "${tmp}/pkg/usr/share/applications" \
+        "${tmp}/pkg/usr/share/icons/hicolor/scalable/apps" || { rm -rf "${tmp}"; return 1; }
     cp -a "${src}/." "${tmp}/pkg/opt/Antigravity/" || { rm -rf "${tmp}"; return 1; }
     chmod 0755 "${tmp}/pkg/opt/Antigravity/antigravity-app" 2>/dev/null || true
 
@@ -64,6 +66,9 @@ Categories=Development;
 StartupWMClass=Antigravity
 MimeType=x-scheme-handler/antigravity;
 EOF
+
+    curl -fsSL --connect-timeout 20 --max-time 60 "https://antigravity.google/favicon.svg" \
+        -o "${tmp}/pkg/usr/share/icons/hicolor/scalable/apps/antigravity-app.svg" || { rm -rf "${tmp}"; return 1; }
 
     ${ELEVATE} dpkg-deb --build --root-owner-group "${tmp}/pkg" "${CACHE_DIR}/${FILE}" || { rm -rf "${tmp}"; return 1; }
 
