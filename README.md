@@ -32,6 +32,7 @@ sudo deb-get upgrade
 
 | 软件名 (APP) | 上游来源 | 基础安装命令 |
 | :--- | :--- | :--- |
+| `alma` | [yetone/alma-releases](https://github.com/yetone/alma-releases) | `sudo deb-get install alma` |
 | `anicraft` | [storytold/anicraft](https://github.com/storytold/anicraft) | `sudo deb-get install anicraft` |
 | `antigravity-app` | [antigravity.google](https://antigravity.google) | `sudo deb-get install antigravity-app` |
 | `anyzone` | [eallion/anyzone](https://github.com/eallion/anyzone) | `sudo deb-get install anyzone` |
