@@ -38,6 +38,7 @@ sudo deb-get upgrade
 | `artcraft-launcher` | [storytold/craft-launcher](https://github.com/storytold/craft-launcher) | `sudo deb-get install artcraft-launcher` |
 | `brows3` | [rgcsekaraa/brows3](https://github.com/rgcsekaraa/brows3) | `sudo deb-get install brows3` |
 | `cadcraft` | [storytold/cadcraft](https://github.com/storytold/cadcraft) | `sudo deb-get install cadcraft` |
+| `capy` | [capy.ai](https://capy.ai/download) | `sudo deb-get install capy` |
 | `craft-anything` | [storytold/craft-anything](https://github.com/storytold/craft-anything) | `sudo deb-get install craft-anything` |
 | `designcraft` | [storytold/designcraft](https://github.com/storytold/designcraft) | `sudo deb-get install designcraft` |
 | `easytier` | [EasyTier/Easytier](https://github.com/EasyTier/Easytier) | `sudo deb-get install easytier` |

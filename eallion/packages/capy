@@ -1,0 +1,20 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        amd64) TARGET_ARCH="x64" ;;
+        arm64) TARGET_ARCH="arm64" ;;
+        *) TARGET_ARCH="" ;;
+    esac
+
+    if [ -n "${TARGET_ARCH}" ]; then
+        URL=$(curl -sI --connect-timeout 20 --max-time 60 "https://capy.ai/download/linux/${TARGET_ARCH}/deb" \
+            | awk 'tolower($1)=="location:"{print $2}' | tr -d '\r' | head -n 1)
+        VERSION_PUBLISHED=$(grep -oE 'capy-[0-9.]+(-[A-Za-z0-9.]+)?-(amd64|arm64)\.deb' <<< "${URL}" | sed -E 's/^capy-//; s/-(amd64|arm64)\.deb$//')
+    fi
+fi
+
+PRETTY_NAME="Capy"
+WEBSITE="https://capy.ai"
+SUMMARY="Capy runs your coding agents in the cloud."
