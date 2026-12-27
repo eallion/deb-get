@@ -93,6 +93,7 @@ jobs:
 
       - name: 检查通知配置
         id: notify
+        if: always()
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
@@ -118,8 +119,19 @@ jobs:
           echo "email=${email}" >> "${GITHUB_OUTPUT}"
           echo "pushplus=${pushplus}" >> "${GITHUB_OUTPUT}"
 
+      - name: 追加通知状态
+        if: always() && steps.check.outputs.has_overlap == 'true'
+        env:
+          CHECK_RESULT: ${{ steps.check.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ ! -f report.md ]; then
+            printf '## 上游 01-main 收录对比\n\n(报告文件未生成)\n' > report.md
+          fi
+          printf '\n\n检查结果: %s\n\n查看运行: %s\n' "${CHECK_RESULT}" "${RUN_URL}" >> report.md
+
       - name: 发送 Email 通知
-        if: steps.check.outputs.has_overlap == 'true' && steps.notify.outputs.email == 'true'
+        if: always() && steps.check.outputs.has_overlap == 'true' && steps.notify.outputs.email == 'true'
         continue-on-error: true
         uses: dawidd6/action-send-mail@v24
         with:
@@ -129,14 +141,19 @@ jobs:
           password: ${{ secrets.SMTP_PASS }}
           from: ${{ secrets.MAIL_FROM_ADDRESS }}
           to: ${{ secrets.EMAIL_TO }}
-          subject: "[deb-get] 上游 01-main 重名报告 (${{ steps.check.outputs.overlap_count }} 个)"
+          subject: "[deb-get] 上游 01-main 对比${{ steps.check.outcome == 'success' && '成功' || '失败' }}（${{ steps.check.outputs.overlap_count }} 个包）"
           body: file://report.md
 
       - name: 发送 PushPlus 通知
-        if: steps.check.outputs.has_overlap == 'true' && steps.notify.outputs.pushplus == 'true'
+        if: always() && steps.check.outputs.has_overlap == 'true' && steps.notify.outputs.pushplus == 'true'
         env:
           PUSHPLUS_URL: ${{ secrets.PUSHPLUS_URL }}
         run: |
+          if [ -z "${PUSHPLUS_URL:-}" ]; then
+            echo "::warning::PUSHPLUS_URL 未配置，跳过 PushPlus 通知"
+            exit 0
+          fi
+
           jq -n --arg title "[deb-get] 上游 01-main 重名报告" \
                 --arg content "$(cat report.md)" \
                 '{title:$title, content:$content}' > /tmp/pushplus.json
