@@ -48,6 +48,7 @@ sudo deb-get upgrade
 | `filmcraft` | [storytold/filmcraft](https://github.com/storytold/filmcraft) | `sudo deb-get install filmcraft` |
 | `flclash` | [chen08209/FlClash](https://github.com/chen08209/FlClash) | `sudo deb-get install flclash` |
 | `fluxdown` | [zerx-lab/FluxDown](https://github.com/zerx-lab/FluxDown) | `sudo deb-get install fluxdown` |
+| `globalping` | [jsdelivr/globalping-cli](https://github.com/jsdelivr/globalping-cli) | `sudo deb-get install globalping` |
 | `kubo` | [ipfs/kubo](https://github.com/ipfs/kubo) | `sudo deb-get install kubo` |
 | `lightcraft` | [storytold/lightcraft](https://github.com/storytold/lightcraft) | `sudo deb-get install lightcraft` |
 | `linuxqq` | [im.qq.com](https://im.qq.com/linuxqq/) | `sudo deb-get install linuxqq` |
