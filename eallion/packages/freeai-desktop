@@ -1,0 +1,24 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+
+# 上游只发布带版本号的文件名，用官方 electron-builder 的 latest-linux.yml 取当前版本。
+get_website "https://www.freeai.com/desktop/latest-linux.yml"
+
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        amd64) TARGET_ARCH="amd64" ;;
+        arm64) TARGET_ARCH="arm64" ;;
+        *) TARGET_ARCH="" ;;
+    esac
+
+    if [ -n "${TARGET_ARCH}" ]; then
+        VERSION_PUBLISHED=$(awk -F': *' '/^version:/{print $2; exit}' "${CACHE_FILE}" 2>/dev/null)
+        if [ -n "${VERSION_PUBLISHED}" ]; then
+            URL="https://www.freeai.com/desktop/FreeAI-${VERSION_PUBLISHED}-linux-${TARGET_ARCH}.deb"
+        fi
+    fi
+fi
+
+PRETTY_NAME="FreeAI"
+WEBSITE="https://www.freeai.com"
+SUMMARY="Free coding agent desktop app with Quick Ask and notifications."

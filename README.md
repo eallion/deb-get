@@ -48,6 +48,7 @@ sudo deb-get upgrade
 | `filmcraft` | [storytold/filmcraft](https://github.com/storytold/filmcraft) | `sudo deb-get install filmcraft` |
 | `flclash` | [chen08209/FlClash](https://github.com/chen08209/FlClash) | `sudo deb-get install flclash` |
 | `fluxdown` | [zerx-lab/FluxDown](https://github.com/zerx-lab/FluxDown) | `sudo deb-get install fluxdown` |
+| `freeai-desktop` | [freeai.com](https://www.freeai.com) | `sudo deb-get install freeai-desktop` |
 | `freecode-desktop` | [freecode.sh](https://freecode.sh) | `sudo deb-get install freecode-desktop` |
 | `globalping` | [jsdelivr/globalping-cli](https://github.com/jsdelivr/globalping-cli) | `sudo deb-get install globalping` |
 | `kubo` | [ipfs/kubo](https://github.com/ipfs/kubo) | `sudo deb-get install kubo` |
@@ -250,6 +251,15 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
 * **安装方式**：
   ```bash
   sudo deb-get install freecode-desktop
+  ```
+
+### 9. FreeAI Desktop：官网 electron-builder 清单取版本
+* **来源**：非 GitHub 托管，官方下载站 `https://www.freeai.com/desktop/`。assets 文件名含版本号（`FreeAI-<version>-linux-amd64.deb`），无固定 latest 直链。
+* **取版本方式**：脚本用 `get_website` 抓取官方 electron-builder 生成的 `https://www.freeai.com/desktop/latest-linux.yml`，从中读取 `version:` 字段，再拼出对应架构的 `.deb` 地址；支持 `amd64` / `arm64`。
+* **注意**：deb 内已包含 Electron 的 `chrome-sandbox`（4755）与自动更新配置，无需本仓库二次打包。
+* **安装方式**：
+  ```bash
+  sudo deb-get install freeai-desktop
   ```
 ---
 
