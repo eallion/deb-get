@@ -19,6 +19,29 @@ if [ "${ACTION}" != "prettylist" ]; then
     fi
 fi
 
+FILE="freeai-desktop.deb"
+
+# 上游 deb 只带 1024x1024/apps 图标，而 hicolor/index.theme 未登记该尺寸目录，
+# GTK/GNOME 查不到图标。安装前重打包，把同一图标补进标准尺寸目录。
+post_download() {
+    local tmp pkg icon size base
+    tmp=$(mktemp -d) || return 1
+    pkg="${tmp}/pkg"
+    dpkg-deb -R "${CACHE_DIR}/${FILE}" "${pkg}" || { rm -rf "${tmp}"; return 1; }
+
+    icon="${pkg}/usr/share/icons/hicolor/1024x1024/apps/freeai-desktop.png"
+    if [ -f "${icon}" ]; then
+        for size in 16 32 48 64 128 256 512; do
+            base="${pkg}/usr/share/icons/hicolor/${size}x${size}"
+            install -d -m 0755 "${base}" "${base}/apps" || { rm -rf "${tmp}"; return 1; }
+            cp "${icon}" "${base}/apps/freeai-desktop.png" || { rm -rf "${tmp}"; return 1; }
+        done
+    fi
+
+    ${ELEVATE} dpkg-deb --build --root-owner-group "${pkg}" "${CACHE_DIR}/${FILE}" || { rm -rf "${tmp}"; return 1; }
+    rm -rf "${tmp}"
+}
+
 PRETTY_NAME="FreeAI"
 WEBSITE="https://www.freeai.com"
 SUMMARY="Free coding agent desktop app with Quick Ask and notifications."

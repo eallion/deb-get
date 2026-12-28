@@ -256,7 +256,7 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
 ### 9. FreeAI Desktop：官网 electron-builder 清单取版本
 * **来源**：非 GitHub 托管，官方下载站 `https://www.freeai.com/desktop/`。assets 文件名含版本号（`FreeAI-<version>-linux-amd64.deb`），无固定 latest 直链。
 * **取版本方式**：脚本用 `get_website` 抓取官方 electron-builder 生成的 `https://www.freeai.com/desktop/latest-linux.yml`，从中读取 `version:` 字段，再拼出对应架构的 `.deb` 地址；支持 `amd64` / `arm64`。
-* **注意**：deb 内已包含 Electron 的 `chrome-sandbox`（4755）与自动更新配置，无需本仓库二次打包。
+* **注意**：上游 deb 只带 `usr/share/icons/hicolor/1024x1024/apps/freeai-desktop.png`，该尺寸目录未登记在 hicolor 主题中，桌面环境查不到图标。脚本在 `post_download` 阶段重打包，把同一图标补进标准尺寸目录（16–512）；其余内容保持上游原样。
 * **安装方式**：
   ```bash
   sudo deb-get install freeai-desktop
