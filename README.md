@@ -48,6 +48,7 @@ sudo deb-get upgrade
 | `filmcraft` | [storytold/filmcraft](https://github.com/storytold/filmcraft) | `sudo deb-get install filmcraft` |
 | `flclash` | [chen08209/FlClash](https://github.com/chen08209/FlClash) | `sudo deb-get install flclash` |
 | `fluxdown` | [zerx-lab/FluxDown](https://github.com/zerx-lab/FluxDown) | `sudo deb-get install fluxdown` |
+| `freecode-desktop` | [freecode.sh](https://freecode.sh) | `sudo deb-get install freecode-desktop` |
 | `globalping` | [jsdelivr/globalping-cli](https://github.com/jsdelivr/globalping-cli) | `sudo deb-get install globalping` |
 | `kubo` | [ipfs/kubo](https://github.com/ipfs/kubo) | `sudo deb-get install kubo` |
 | `lightcraft` | [storytold/lightcraft](https://github.com/storytold/lightcraft) | `sudo deb-get install lightcraft` |
@@ -241,6 +242,14 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
 * **安装方式**：
   ```bash
   sudo deb-get install tor
+  ```
+
+### 8. freecode Desktop：官方 APT 源
+* **来源**：使用 freecode 官方 APT 仓库 `https://releases.freecode.sh/native/desktop-linux`（suite `freecode`，component `main`，仅 `amd64`）。
+* **签名**：通过官方 `freecode-desktop.asc` 校验仓库；安装后的 deb 自带 `/etc/apt/sources.list.d/freecode.sources` 与 `/usr/share/keyrings/freecode-desktop.asc`。
+* **安装方式**：
+  ```bash
+  sudo deb-get install freecode-desktop
   ```
 ---
 

@@ -1,0 +1,11 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+
+ASC_KEY_URL="https://releases.freecode.sh/native/desktop-linux/freecode-desktop.asc"
+APT_LIST_NAME="freecode"
+APT_REPO_URL="https://releases.freecode.sh/native/desktop-linux freecode main"
+APT_REPO_OPTIONS="arch=amd64"
+
+PRETTY_NAME="freecode"
+WEBSITE="https://freecode.sh"
+SUMMARY="Desktop coding workspace for local and cloud projects."
