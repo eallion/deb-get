@@ -1,0 +1,90 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+
+get_github_releases "QiaoKes/fntv-electron" "latest" --no-filter
+
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        amd64) TARGET_ARCH="x86_64" ;;
+        arm64) TARGET_ARCH="arm64" ;;
+        *) TARGET_ARCH="" ;;
+    esac
+
+    if [ -n "${TARGET_ARCH}" ]; then
+        URL=$(grep -E "browser_download_url.*/FNMedia_[^_\"/]+_linux_${TARGET_ARCH}\.AppImage\"" "${CACHE_FILE}" 2>/dev/null | head -n 1 | cut -d '"' -f 4)
+        VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^v//')
+    fi
+fi
+
+FILE="fntv-electron.deb"
+
+# 上游只发布 AppImage，解包后安装到 /opt/fntv-electron，并提供 launcher、desktop 与图标。
+post_download() {
+    local tmp src pkg
+    umask 022
+    tmp=$(mktemp -d) || return 1
+    src="${tmp}/squashfs-root"
+    pkg="${tmp}/pkg"
+
+    chmod +x "${CACHE_DIR}/${FILE}" || { rm -rf "${tmp}"; return 1; }
+    if ! (cd "${tmp}" && "${CACHE_DIR}/${FILE}" --appimage-extract >/dev/null); then
+        rm -rf "${tmp}"
+        return 1
+    fi
+    [ -f "${src}/AppRun" ] || { rm -rf "${tmp}"; return 1; }
+
+    install -d -m 0755 "${pkg}/DEBIAN" "${pkg}/opt" \
+        "${pkg}/usr/bin" \
+        "${pkg}/usr/share/applications" \
+        "${pkg}/usr/share/icons/hicolor/256x256/apps" || { rm -rf "${tmp}"; return 1; }
+
+    cp -a "${src}" "${pkg}/opt/fntv-electron" || { rm -rf "${tmp}"; return 1; }
+    chmod -R a+rX "${pkg}/opt/fntv-electron" || { rm -rf "${tmp}"; return 1; }
+
+    cat > "${pkg}/usr/bin/fntv-electron" <<'EOF'
+#!/bin/bash
+set -euo pipefail
+
+APPDIR=/opt/fntv-electron
+export APPDIR
+unset APPIMAGE
+exec "${APPDIR}/AppRun" "$@"
+EOF
+    chmod 0755 "${pkg}/usr/bin/fntv-electron" || { rm -rf "${tmp}"; return 1; }
+
+    if [ -f "${src}/usr/share/icons/hicolor/256x256/apps/fntv.png" ]; then
+        install -m 0644 "${src}/usr/share/icons/hicolor/256x256/apps/fntv.png" \
+            "${pkg}/usr/share/icons/hicolor/256x256/apps/fntv-electron.png" || { rm -rf "${tmp}"; return 1; }
+    fi
+
+    cat > "${pkg}/usr/share/applications/fntv-electron.desktop" <<'EOF'
+[Desktop Entry]
+Name=飞牛影视
+Comment=飞牛影视播放器
+Exec=/usr/bin/fntv-electron %U
+Terminal=false
+Type=Application
+Icon=fntv-electron
+StartupWMClass=飞牛影视
+Categories=AudioVideo;Video;Player;
+EOF
+
+    cat > "${pkg}/DEBIAN/control" <<EOF
+Package: fntv-electron
+Version: ${VERSION_PUBLISHED}
+Section: video
+Priority: optional
+Architecture: ${HOST_ARCH}
+Depends: mpv
+Maintainer: eallion <eallion@users.noreply.github.com>
+Homepage: https://github.com/QiaoKes/fntv-electron
+Description: 飞牛影视桌面客户端（Electron）。
+EOF
+
+    ${ELEVATE} dpkg-deb --build --root-owner-group "${pkg}" "${CACHE_DIR}/${FILE}" || { rm -rf "${tmp}"; return 1; }
+    rm -rf "${tmp}"
+}
+
+PRETTY_NAME="飞牛影视"
+WEBSITE="https://github.com/QiaoKes/fntv-electron"
+SUMMARY="飞牛影视桌面客户端，基于 Electron，支持硬解、弹幕与多账户管理。"

@@ -48,6 +48,7 @@ sudo deb-get upgrade
 | `filmcraft` | [storytold/filmcraft](https://github.com/storytold/filmcraft) | `sudo deb-get install filmcraft` |
 | `flclash` | [chen08209/FlClash](https://github.com/chen08209/FlClash) | `sudo deb-get install flclash` |
 | `fluxdown` | [zerx-lab/FluxDown](https://github.com/zerx-lab/FluxDown) | `sudo deb-get install fluxdown` |
+| `fntv-electron` | [QiaoKes/fntv-electron](https://github.com/QiaoKes/fntv-electron) | `sudo deb-get install fntv-electron` |
 | `freeai-desktop` | [freeai.com](https://www.freeai.com) | `sudo deb-get install freeai-desktop` |
 | `freecode-desktop` | [freecode.sh](https://freecode.sh) | `sudo deb-get install freecode-desktop` |
 | `globalping` | [jsdelivr/globalping-cli](https://github.com/jsdelivr/globalping-cli) | `sudo deb-get install globalping` |
@@ -260,6 +261,15 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
 * **安装方式**：
   ```bash
   sudo deb-get install freeai-desktop
+  ```
+
+### 10. 飞牛影视（fntv-electron）：解包 AppImage 包装为 deb
+* **来源**：GitHub [QiaoKes/fntv-electron](https://github.com/QiaoKes/fntv-electron)，上游 Linux 仅发布 `FNMedia_<version>_linux_<arch>.AppImage`，无 `.deb`。
+* **实现方式**：脚本用 `get_github_releases ... --no-filter` 匹配 AppImage 资产；`post_download` 阶段用 `--appimage-extract` 解包，安装到 `/opt/fntv-electron`，并提供 `/usr/bin/fntv-electron` 启动器、desktop 文件与 hicolor 图标。
+* **依赖**：声明 `Depends: mpv`；上游要求 Linux 端 mpv 版本 > 0.37.0。
+* **安装方式**：
+  ```bash
+  sudo deb-get install fntv-electron
   ```
 ---
 
