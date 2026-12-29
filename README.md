@@ -69,6 +69,7 @@ sudo deb-get upgrade
 | `oxideterm` | [AnalyseDeCircuit/oxideterm](https://github.com/AnalyseDeCircuit/oxideterm) | `sudo deb-get install oxideterm` |
 | `piclist` | [Kuingsmile/piclist](https://github.com/Kuingsmile/piclist) | `sudo deb-get install piclist` |
 | `soundcraft` | [storytold/soundcraft](https://github.com/storytold/soundcraft) | `sudo deb-get install soundcraft` |
+| `stashwick` | [wolgy/Stashwick](https://github.com/wolgy/Stashwick) | `sudo deb-get install stashwick` |
 | `stencilcraft-nightly` | [storytold/stencilcraft](https://github.com/storytold/stencilcraft) | `sudo deb-get install stencilcraft-nightly` |
 | `switch-hosts` | [oldj/switchHosts](https://github.com/oldj/switchHosts) | `sudo deb-get install switch-hosts` |
 | `tailremote` | [LewisOrton/tailremote](https://github.com/LewisOrton/tailremote) | `sudo deb-get install tailremote` |
