@@ -51,6 +51,7 @@ sudo deb-get upgrade
 | `fntv-electron` | [QiaoKes/fntv-electron](https://github.com/QiaoKes/fntv-electron) | `sudo deb-get install fntv-electron` |
 | `freeai-desktop` | [freeai.com](https://www.freeai.com) | `sudo deb-get install freeai-desktop` |
 | `freecode-desktop` | [freecode.sh](https://freecode.sh) | `sudo deb-get install freecode-desktop` |
+| `genoffice` | [genspark-ai/genoffice](https://github.com/genspark-ai/genoffice) | `sudo deb-get install genoffice` |
 | `globalping` | [jsdelivr/globalping-cli](https://github.com/jsdelivr/globalping-cli) | `sudo deb-get install globalping` |
 | `kubo` | [ipfs/kubo](https://github.com/ipfs/kubo) | `sudo deb-get install kubo` |
 | `lightcraft` | [storytold/lightcraft](https://github.com/storytold/lightcraft) | `sudo deb-get install lightcraft` |

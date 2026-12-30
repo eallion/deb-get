@@ -1,0 +1,13 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64"
+
+get_github_releases "genspark-ai/genoffice" "latest"
+
+if [ "${ACTION}" != "prettylist" ]; then
+    URL=$(grep -E "browser_download_url.*/genoffice_[^_\"/]+_amd64\.deb\"" "${CACHE_FILE}" 2>/dev/null | head -n 1 | cut -d '"' -f 4)
+    VERSION_PUBLISHED=$(cut -d '/' -f 8 <<< "${URL}" | sed -E 's/^v//')
+fi
+
+PRETTY_NAME="GenOffice"
+WEBSITE="https://genoffice.ai/"
+SUMMARY="Open-source AI Office suite for Docs, Sheets, Slides, PDF, Markdown and HTML editing."
