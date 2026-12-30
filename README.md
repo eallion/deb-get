@@ -68,6 +68,7 @@ sudo deb-get upgrade
 | `orca-ide` | [stablyai/orca](https://github.com/stablyai/orca) | `sudo deb-get install orca-ide` |
 | `oxideterm` | [AnalyseDeCircuit/oxideterm](https://github.com/AnalyseDeCircuit/oxideterm) | `sudo deb-get install oxideterm` |
 | `piclist` | [Kuingsmile/piclist](https://github.com/Kuingsmile/piclist) | `sudo deb-get install piclist` |
+| `qoder` | [qoder.com](https://qoder.com) | `sudo deb-get install qoder` |
 | `soundcraft` | [storytold/soundcraft](https://github.com/storytold/soundcraft) | `sudo deb-get install soundcraft` |
 | `stashwick` | [wolgy/Stashwick](https://github.com/wolgy/Stashwick) | `sudo deb-get install stashwick` |
 | `stencilcraft-nightly` | [storytold/stencilcraft](https://github.com/storytold/stencilcraft) | `sudo deb-get install stencilcraft-nightly` |
@@ -283,6 +284,15 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
   ```bash
   sudo deb-get install workbuddy
   sudo deb-get install workbuddy-code
+  ```
+
+### 12. Qoder：官网 electron-builder 清单取版本
+* **来源**：Qoder 官网 `https://qoder.com`。当前 `qoder` 包对应官方 Qoder 桌面应用（dpkg 包名 `qoder`，安装到 `/opt/Qoder`），不是 Qoder IDE（官方包名 `qoder-ide`）。
+* **取版本方式**：脚本读取官方 `https://download.qoder.com/qoder-app/releases/latest-linux.yml` 的 `version:` 字段，再拼出对应架构的 `.deb` 地址 `https://download.qoder.com/qoder-app/releases/latest/Qoder-linux-<arch>.deb`；支持 `amd64` / `arm64`。
+* **版本处理**：官方 deb 的 `Version` 带 epoch（形如 `1:0.6.13`），脚本发布的版本号同步带上 `1:`，确保安装后的升级比较正确。
+* **安装方式**：
+  ```bash
+  sudo deb-get install qoder
   ```
 ---
 
