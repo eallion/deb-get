@@ -40,6 +40,7 @@ sudo deb-get upgrade
 | `brows3` | [rgcsekaraa/brows3](https://github.com/rgcsekaraa/brows3) | `sudo deb-get install brows3` |
 | `cadcraft` | [storytold/cadcraft](https://github.com/storytold/cadcraft) | `sudo deb-get install cadcraft` |
 | `capy` | [capy.ai](https://capy.ai/download) | `sudo deb-get install capy` |
+| `codebuddy-cn` | [workbuddy.cn/cli](https://www.workbuddy.cn/cli/) | `sudo deb-get install codebuddy-cn` |
 | `craft-anything` | [storytold/craft-anything](https://github.com/storytold/craft-anything) | `sudo deb-get install craft-anything` |
 | `designcraft` | [storytold/designcraft](https://github.com/storytold/designcraft) | `sudo deb-get install designcraft` |
 | `easytier` | [EasyTier/Easytier](https://github.com/EasyTier/Easytier) | `sudo deb-get install easytier` |
@@ -77,6 +78,7 @@ sudo deb-get upgrade
 | `tor` | [torproject.org](https://www.torproject.org/) | `sudo deb-get install tor` |
 | `tor-browser` | [torproject.org](https://www.torproject.org/) | `sudo deb-get install tor-browser` |
 | `variety` | [varietywalls/variety](https://github.com/varietywalls/variety) | `sudo deb-get install variety` |
+| `workbuddy` | [workbuddy.cn](https://www.workbuddy.cn) | `sudo deb-get install workbuddy` |
 
 ---
 
@@ -271,6 +273,16 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
 * **安装方式**：
   ```bash
   sudo deb-get install fntv-electron
+  ```
+
+### 11. WorkBuddy 与 WorkBuddy Code：官方 update 接口取版本
+* **来源**：WorkBuddy 官网 `https://www.workbuddy.cn` 与 WorkBuddy Code 页面 `https://www.workbuddy.cn/cli/`；通过官方 `https://www.workbuddy.cn/v2/update?platform=...` 接口获取最新版本与 `.deb` 地址，支持 `amd64` / `arm64`。
+* **包名说明**：`workbuddy` 对应 WorkBuddy Desktop；WorkBuddy Code IDE 的官方 deb 内 `Package` 为 `codebuddy-cn`（命令 `buddycn`），因此脚本按仓库规范命名为 `codebuddy-cn`。
+* **版本处理**：接口 `.version` 形如 `5.11.8.45417984`（最后一段为构建号），而 deb 的 `Version` 为 `5.11.8`；脚本去掉最后一段，使其与已安装版本比较一致。
+* **安装方式**：
+  ```bash
+  sudo deb-get install workbuddy
+  sudo deb-get install codebuddy-cn
   ```
 ---
 
