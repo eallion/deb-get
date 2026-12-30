@@ -69,6 +69,9 @@ sudo deb-get upgrade
 | `oxideterm` | [AnalyseDeCircuit/oxideterm](https://github.com/AnalyseDeCircuit/oxideterm) | `sudo deb-get install oxideterm` |
 | `piclist` | [Kuingsmile/piclist](https://github.com/Kuingsmile/piclist) | `sudo deb-get install piclist` |
 | `qoder` | [qoder.com](https://qoder.com) | `sudo deb-get install qoder` |
+| `qoder-cn` | [qoder.cn](https://qoder.cn) | `sudo deb-get install qoder-cn` |
+| `qoder-cn-ide` | [qoder.cn](https://qoder.cn) | `sudo deb-get install qoder-cn-ide` |
+| `qoder-ide` | [qoder.com](https://qoder.com) | `sudo deb-get install qoder-ide` |
 | `soundcraft` | [storytold/soundcraft](https://github.com/storytold/soundcraft) | `sudo deb-get install soundcraft` |
 | `stashwick` | [wolgy/Stashwick](https://github.com/wolgy/Stashwick) | `sudo deb-get install stashwick` |
 | `stencilcraft-nightly` | [storytold/stencilcraft](https://github.com/storytold/stencilcraft) | `sudo deb-get install stencilcraft-nightly` |
@@ -286,13 +289,17 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
   sudo deb-get install workbuddy-code
   ```
 
-### 12. Qoder：官网 electron-builder 清单取版本
-* **来源**：Qoder 官网 `https://qoder.com`。当前 `qoder` 包对应官方 Qoder 桌面应用（dpkg 包名 `qoder`，安装到 `/opt/Qoder`），不是 Qoder IDE（官方包名 `qoder-ide`）。
-* **取版本方式**：脚本读取官方 `https://download.qoder.com/qoder-app/releases/latest-linux.yml` 的 `version:` 字段，再拼出对应架构的 `.deb` 地址 `https://download.qoder.com/qoder-app/releases/latest/Qoder-linux-<arch>.deb`；支持 `amd64` / `arm64`。
-* **版本处理**：官方 deb 的 `Version` 带 epoch（形如 `1:0.6.13`），脚本发布的版本号同步带上 `1:`，确保安装后的升级比较正确。
+### 12. Qoder 系列：官方桌面应用与 IDE
+* **包名说明**：4 个包名均跟随官方 deb 的 `Package` 字段。`qoder` / `qoder-cn` 是 Qoder 独立桌面应用（国际版 / 中国版）；`qoder-ide` / `qoder-cn-ide` 是 Qoder IDE（国际版 / 中国版）。全部支持 `amd64` / `arm64`。
+* **桌面应用取版本方式**：`qoder` 读取官方 `https://download.qoder.com/qoder-app/releases/latest-linux.yml`，`qoder-cn` 读取 `https://static.qoder.com.cn/qoder-app/releases/latest-linux.yml`，从 `version:` 字段取当前版本，再拼出对应架构的 `.deb` 直链。官方 deb 的 `Version` 带 epoch（形如 `1:0.6.13`），脚本发布的版本号同步带上 `1:`，确保升级比较正确。
+* **国际版 IDE 取版本方式**：`qoder-ide` 调用官方更新接口 `https://center.qoder.sh/algo/api/update/linux-<arch>-deb/stable/0000000000000000000000000000000000000000`，直接读取返回的 `url` 与 `productVersion`。
+* **中国版 IDE 取版本方式**：`qoder-cn-ide` 读取官方更新日志 `https://changelog.qoder.cn/ide` 最新版本的版本号，下载地址为官方最新直链（上游路径拼写为 `lastest`）。
 * **安装方式**：
   ```bash
   sudo deb-get install qoder
+  sudo deb-get install qoder-cn
+  sudo deb-get install qoder-ide
+  sudo deb-get install qoder-cn-ide
   ```
 ---
 

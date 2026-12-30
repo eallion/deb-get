@@ -1,0 +1,28 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+
+# 中国版 Qoder 桌面应用；官方 electron-builder 的 latest-linux.yml 提供当前版本，deb 文件名固定。
+get_website "https://static.qoder.com.cn/qoder-app/releases/latest-linux.yml"
+
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        amd64) TARGET_ARCH="amd64" ;;
+        arm64) TARGET_ARCH="arm64" ;;
+        *) TARGET_ARCH="" ;;
+    esac
+
+    if [ -n "${TARGET_ARCH}" ]; then
+        QODER_CN_VERSION=$(awk -F': *' '/^version:/{print $2; exit}' "${CACHE_FILE}" 2>/dev/null)
+        if [ -n "${QODER_CN_VERSION}" ]; then
+            # 上游 deb 的 Version 为 1:<version>，带上 epoch 才能正确比较已安装版本。
+            VERSION_PUBLISHED="1:${QODER_CN_VERSION}"
+            URL="https://static.qoder.com.cn/qoder-app/releases/latest/Qoder-CN-linux-${TARGET_ARCH}.deb"
+        fi
+    fi
+fi
+
+FILE="qoder-cn.deb"
+
+PRETTY_NAME="Qoder CN"
+WEBSITE="https://qoder.cn"
+SUMMARY="Agent workbench for human and AI software teams."

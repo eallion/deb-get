@@ -1,0 +1,24 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+
+case "${HOST_ARCH}" in
+    amd64) QODER_IDE_PLATFORM="linux-x64-deb" ;;
+    arm64) QODER_IDE_PLATFORM="linux-arm64-deb" ;;
+    *) QODER_IDE_PLATFORM="" ;;
+esac
+
+# 官方 IDE 更新接口按平台返回最新 deb 地址与版本号。
+if [ -n "${QODER_IDE_PLATFORM}" ]; then
+    get_website "https://center.qoder.sh/algo/api/update/${QODER_IDE_PLATFORM}/stable/0000000000000000000000000000000000000000"
+fi
+
+if [ "${ACTION}" != "prettylist" ] && [ -n "${QODER_IDE_PLATFORM}" ]; then
+    URL=$(jq -r '.url // empty' "${CACHE_FILE}" 2>/dev/null)
+    VERSION_PUBLISHED=$(jq -r '.productVersion // empty' "${CACHE_FILE}" 2>/dev/null)
+fi
+
+FILE="qoder-ide.deb"
+
+PRETTY_NAME="Qoder IDE"
+WEBSITE="https://qoder.com"
+SUMMARY="Agentic coding IDE for real software development."

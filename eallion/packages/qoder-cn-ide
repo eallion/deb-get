@@ -1,0 +1,28 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+
+# 中国版 IDE 官方更新日志按版本倒序排列，最新版本的 description 字段即当前版本。
+get_website "https://changelog.qoder.cn/ide"
+
+if [ "${ACTION}" != "prettylist" ]; then
+    case "${HOST_ARCH}" in
+        amd64) TARGET_ARCH="amd64" ;;
+        arm64) TARGET_ARCH="arm64" ;;
+        *) TARGET_ARCH="" ;;
+    esac
+
+    if [ -n "${TARGET_ARCH}" ]; then
+        QODER_CN_IDE_VERSION=$(grep -oE '\\"description\\":\\"[0-9]+\.[0-9]+\.[0-9]+\\"' "${CACHE_FILE}" 2>/dev/null | head -n 1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+        if [ -n "${QODER_CN_IDE_VERSION}" ]; then
+            VERSION_PUBLISHED="${QODER_CN_IDE_VERSION}"
+            # 上游路径即为 lastest（官方拼写），不要改成 latest。
+            URL="https://qoder-ide-cn.oss-cn-hangzhou.aliyuncs.com/qoder/release/lastest/qoder-cn-ide_${TARGET_ARCH}.deb"
+        fi
+    fi
+fi
+
+FILE="qoder-cn-ide.deb"
+
+PRETTY_NAME="Qoder CN IDE"
+WEBSITE="https://qoder.cn"
+SUMMARY="Agentic coding IDE for real software development."
