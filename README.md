@@ -48,7 +48,6 @@ sudo deb-get upgrade
 | `filmcraft` | [storytold/filmcraft](https://github.com/storytold/filmcraft) | `sudo deb-get install filmcraft` |
 | `flclash` | [chen08209/FlClash](https://github.com/chen08209/FlClash) | `sudo deb-get install flclash` |
 | `fluxdown` | [zerx-lab/FluxDown](https://github.com/zerx-lab/FluxDown) | `sudo deb-get install fluxdown` |
-| `fntv-electron` | [QiaoKes/fntv-electron](https://github.com/QiaoKes/fntv-electron) | `sudo deb-get install fntv-electron` |
 | `freeai-desktop` | [freeai.com](https://www.freeai.com) | `sudo deb-get install freeai-desktop` |
 | `freecode-desktop` | [freecode.sh](https://freecode.sh) | `sudo deb-get install freecode-desktop` |
 | `genoffice` | [genspark-ai/genoffice](https://github.com/genspark-ai/genoffice) | `sudo deb-get install genoffice` |
@@ -271,16 +270,7 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
   sudo deb-get install freeai-desktop
   ```
 
-### 10. 飞牛影视（fntv-electron）：解包 AppImage 包装为 deb
-* **来源**：GitHub [QiaoKes/fntv-electron](https://github.com/QiaoKes/fntv-electron)，上游 Linux 仅发布 `FNMedia_<version>_linux_<arch>.AppImage`，无 `.deb`。
-* **实现方式**：脚本用 `get_github_releases ... --no-filter` 匹配 AppImage 资产；`post_download` 阶段用 `--appimage-extract` 解包，安装到 `/opt/fntv-electron`，并提供 `/usr/bin/fntv-electron` 启动器、desktop 文件与 hicolor 图标。
-* **依赖**：声明 `Depends: mpv`；上游要求 Linux 端 mpv 版本 > 0.37.0。
-* **安装方式**：
-  ```bash
-  sudo deb-get install fntv-electron
-  ```
-
-### 11. WorkBuddy 与 WorkBuddy Code：官方 update 接口取版本
+### 10. WorkBuddy 与 WorkBuddy Code：官方 update 接口取版本
 * **来源**：WorkBuddy 官网 `https://www.workbuddy.cn` 与 WorkBuddy Code 页面 `https://www.workbuddy.cn/cli/`；通过官方 `https://www.workbuddy.cn/v2/update?platform=...` 接口获取最新版本与 `.deb` 地址，支持 `amd64` / `arm64`。
 * **包名说明**：`workbuddy` 对应 WorkBuddy Desktop；官方 WorkBuddy Code IDE 的 deb 内 `Package` 仍为旧名 `codebuddy-cn`（命令 `buddycn`），而 deb-get 以脚本名作为 dpkg 包名跟踪安装状态，因此 `workbuddy-code` 在 `post_download` 中把官方 deb 的 `Package` 改为 `workbuddy-code`，与官方产品名保持一致。重打包约需 1 分钟并占用额外临时磁盘空间。
 * **版本处理**：接口 `.version` 形如 `5.11.8.45417984`（最后一段为构建号），而 deb 的 `Version` 为 `5.11.8`；脚本去掉最后一段，使其与已安装版本比较一致。
@@ -290,7 +280,7 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
   sudo deb-get install workbuddy-code
   ```
 
-### 12. Qoder 系列：官方桌面应用与 IDE
+### 11. Qoder 系列：官方桌面应用与 IDE
 * **包名说明**：4 个包名均跟随官方 deb 的 `Package` 字段。`qoder` / `qoder-cn` 是 Qoder 独立桌面应用（国际版 / 中国版）；`qoder-ide` / `qoder-cn-ide` 是 Qoder IDE（国际版 / 中国版）。全部支持 `amd64` / `arm64`。
 * **桌面应用取版本方式**：`qoder` 读取官方 `https://download.qoder.com/qoder-app/releases/latest-linux.yml`，`qoder-cn` 读取 `https://static.qoder.com.cn/qoder-app/releases/latest-linux.yml`，从 `version:` 字段取当前版本，再拼出对应架构的 `.deb` 直链。官方 deb 的 `Version` 带 epoch（形如 `1:0.6.13`），脚本发布的版本号同步带上 `1:`，确保升级比较正确。
 * **国际版 IDE 取版本方式**：`qoder-ide` 调用官方更新接口 `https://center.qoder.sh/algo/api/update/linux-<arch>-deb/stable/0000000000000000000000000000000000000000`，直接读取返回的 `url` 与 `productVersion`。
