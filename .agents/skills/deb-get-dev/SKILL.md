@@ -54,7 +54,7 @@ fi
 
 - 资产匹配必须用实际 Release 的命名验证：
   - `globalping_1.7.0_linux_amd64.deb`（`linux_amd64` 下划线，不是 `linux-amd64`）
-  - `tailremote_2.4.0_amd64.deb`（同时存在无版本号 `tailremote-amd64.deb`，必须匹配带版本号的下划线形式）
+  - `tailremote-amd64.deb`（上游 v2.6.1 起仅发布无版本号的连字符形式，版本从 Release tag 提取）
   - 排除 `.blockmap`
 - 只有上游提供对应架构 `.deb` 时才写入 `ARCHS_SUPPORTED`（例如 `mydouyin` 当前只有 amd64）。
 - 上游无稳定版、只有 nightly 时使用列表模式（不带 `"latest"`），包名使用 `<id>-nightly`，版本把 `-` 转为 `~`。

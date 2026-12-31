@@ -95,7 +95,7 @@ Tor Browser 这类应用程序、配置、数据都在安装目录且必须用�
 必须按真实资产名写正则，不要凭经验：
 
 - `globalping_1.7.0_linux_amd64.deb` 使用下划线 `linux_amd64`；
-- `tailremote_2.4.0_amd64.deb` 与无版本号 `tailremote-amd64.deb` 并存，正则必须只匹配带版本号形式；
+- `tailremote` 上游 v2.6.1 起只发布无版本号 `tailremote-amd64.deb` / `tailremote-arm64.deb`，版本从 Release tag 提取；
 - 过滤 `.blockmap`，只取 `.deb`；
 - 先模拟 cache 过滤后 `URL`/`VERSION_PUBLISHED` 是否为空。
 
