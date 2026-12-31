@@ -81,6 +81,7 @@ sudo deb-get upgrade
 | `tor` | [torproject.org](https://www.torproject.org/) | `sudo deb-get install tor` |
 | `tor-browser` | [torproject.org](https://www.torproject.org/) | `sudo deb-get install tor-browser` |
 | `variety` | [varietywalls/variety](https://github.com/varietywalls/variety) | `sudo deb-get install variety` |
+| `winc` | [DEEIX-AI/Winc](https://github.com/DEEIX-AI/Winc) | `sudo deb-get install winc` |
 | `workbuddy` | [workbuddy.cn](https://www.workbuddy.cn) | `sudo deb-get install workbuddy` |
 | `workbuddy-code` | [workbuddy.cn/cli](https://www.workbuddy.cn/cli/) | `sudo deb-get install workbuddy-code` |
 
