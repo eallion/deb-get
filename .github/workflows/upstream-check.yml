@@ -101,7 +101,6 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           MAIL_FROM_ADDRESS: ${{ secrets.MAIL_FROM_ADDRESS }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
-          PUSHPLUS_URL: ${{ secrets.PUSHPLUS_URL }}
         run: |
           email=true
           for v in SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS MAIL_FROM_ADDRESS EMAIL_TO; do
@@ -110,14 +109,7 @@ jobs:
               email=false
             fi
           done
-          pushplus=false
-          if [ -n "${PUSHPLUS_URL}" ]; then
-            pushplus=true
-          else
-            echo "::warning::PUSHPLUS_URL 未配置，跳过 PushPlus 通知"
-          fi
           echo "email=${email}" >> "${GITHUB_OUTPUT}"
-          echo "pushplus=${pushplus}" >> "${GITHUB_OUTPUT}"
 
       - name: 追加通知状态
         if: always() && steps.check.outputs.has_overlap == 'true'
@@ -143,27 +135,3 @@ jobs:
           to: ${{ secrets.EMAIL_TO }}
           subject: "[deb-get] 上游 01-main 对比${{ steps.check.outcome == 'success' && '成功' || '失败' }}（${{ steps.check.outputs.overlap_count }} 个包）"
           body: file://report.md
-
-      - name: 发送 PushPlus 通知
-        if: always() && steps.check.outputs.has_overlap == 'true' && steps.notify.outputs.pushplus == 'true'
-        env:
-          PUSHPLUS_URL: ${{ secrets.PUSHPLUS_URL }}
-        run: |
-          if [ -z "${PUSHPLUS_URL:-}" ]; then
-            echo "::warning::PUSHPLUS_URL 未配置，跳过 PushPlus 通知"
-            exit 0
-          fi
-
-          jq -n --arg title "[deb-get] 上游 01-main 重名报告" \
-                --arg content "$(cat report.md)" \
-                '{title:$title, content:$content}' > /tmp/pushplus.json
-
-          response=$(curl -fsSL -X POST "${PUSHPLUS_URL}" \
-            -H "Content-Type: application/json" \
-            --data-binary @/tmp/pushplus.json || true)
-
-          if [ -z "${response}" ]; then
-            echo "::warning::PushPlus 发送失败（无响应）"
-          elif ! jq -e '(.code // 200) == 200' <<< "${response}" >/dev/null 2>&1; then
-            echo "::warning::PushPlus 发送失败: ${response}"
-          fi

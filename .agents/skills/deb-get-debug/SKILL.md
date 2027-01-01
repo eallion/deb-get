@@ -114,7 +114,7 @@ Tor Browser 这类应用程序、配置、数据都在安装目录且必须用�
   - 邮件/正文追加 `检查结果` 与运行链接
 - 不要擅自更换发信配置：用户明确只改通知逻辑时保留原 SMTP/`action-send-mail` 配置；若要改 Resend，先确认用户要求。
 - 若使用 Resend SMTP：`SMTP_HOST=smtp.resend.com`，`SMTP_USER=resend`，`SMTP_PASS` 填 API Key；发件地址必须单独用 `MAIL_FROM_ADDRESS`，不能复用 `SMTP_USER`。
-- 邮件步骤保持 `continue-on-error: true`；PushPlus 缺少 `PUSHPLUS_URL` 时 warning 跳过。
+- 邮件步骤保持 `continue-on-error: true`。
 - 修改 workflow 后必须：
   - `python3 -c 'import yaml; yaml.safe_load(...)'` 校验 YAML
   - 提取 shell 步骤 `bash -n`
