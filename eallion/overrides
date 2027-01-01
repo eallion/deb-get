@@ -2,3 +2,6 @@
 # antigravity-app 与官方 antigravity 是同一软件；官方脚本按 .deb 匹配已失效，
 # 本仓库改用 Google 官方 tarball 包装为 deb，包名区分维护。
 antigravity-app
+# readest 与官方 01-main 同名同软件；官方脚本的 CODENAMES_SUPPORTED 未包含
+# resolute 等新发行版，且 arm64 资产匹配会误选 amd64，本仓库按包名覆盖维护。
+readest

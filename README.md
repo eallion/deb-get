@@ -72,6 +72,7 @@ sudo deb-get upgrade
 | `qoder-cn` | [qoder.cn](https://qoder.cn) | `sudo deb-get install qoder-cn` |
 | `qoder-cn-ide` | [qoder.cn](https://qoder.cn) | `sudo deb-get install qoder-cn-ide` |
 | `qoder-ide` | [qoder.com](https://qoder.com) | `sudo deb-get install qoder-ide` |
+| `readest` | [readest/readest](https://github.com/readest/readest) | `sudo deb-get install readest` |
 | `soundcraft` | [storytold/soundcraft](https://github.com/storytold/soundcraft) | `sudo deb-get install soundcraft` |
 | `stashwick` | [wolgy/Stashwick](https://github.com/wolgy/Stashwick) | `sudo deb-get install stashwick` |
 | `stencilcraft-nightly` | [storytold/stencilcraft](https://github.com/storytold/stencilcraft) | `sudo deb-get install stencilcraft-nightly` |
@@ -292,6 +293,15 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
   sudo deb-get install qoder-cn
   sudo deb-get install qoder-ide
   sudo deb-get install qoder-cn-ide
+  ```
+
+### 12. Readest：覆盖官方 01-main 脚本
+* **来源**：GitHub [readest/readest](https://github.com/readest/readest)，通过 GitHub Release `latest` 获取稳定版 `.deb`，支持 `amd64` / `arm64`。
+* **有意覆盖**：官方 `01-main` 已收录同名 `readest`，但其 `CODENAMES_SUPPORTED` 未包含 Ubuntu `resolute`（26.04）等新发行版，导致部分系统无法搜索或安装；同时官方脚本的架构匹配在 `arm64` 上会误选 `amd64.deb`。本仓库以相同包名覆盖维护，并登记在 `eallion/overrides`。
+* **资产匹配**：`Readest_<version>_<arch>.deb`，版本号取自 Release tag 并去除 `v` 前缀。
+* **安装方式**：
+  ```bash
+  sudo deb-get install readest
   ```
 ---
 
