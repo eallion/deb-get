@@ -84,6 +84,7 @@ sudo deb-get upgrade
 | `winc` | [DEEIX-AI/Winc](https://github.com/DEEIX-AI/Winc) | `sudo deb-get install winc` |
 | `workbuddy` | [workbuddy.cn](https://www.workbuddy.cn) | `sudo deb-get install workbuddy` |
 | `workbuddy-code` | [workbuddy.cn/cli](https://www.workbuddy.cn/cli/) | `sudo deb-get install workbuddy-code` |
+| `zcode` | [zcode.z.ai](https://zcode.z.ai) | `sudo deb-get install zcode` |
 
 ---
 
@@ -292,6 +293,14 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
   sudo deb-get install qoder-cn
   sudo deb-get install qoder-ide
   sudo deb-get install qoder-cn-ide
+  ```
+
+### 12. ZCode：官方下载页直链
+* **来源**：Z.ai 官方 ZCode 下载页 `https://zcode.z.ai/cn`，从页面提取当前版本的 `.deb` 直链，支持 `amd64` / `arm64`。
+* **版本处理**：脚本发布版本取下载链接中的语义版本（如 `4.2.4`）；官方 deb 的 `Version` 带构建号（如 `4.2.4-14551`）。跨版本升级可正常识别，同一版本重建不会触发更新。
+* **安装方式**：
+  ```bash
+  sudo deb-get install zcode
   ```
 ---
 
