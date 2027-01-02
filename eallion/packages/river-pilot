@@ -1,0 +1,26 @@
+DEFVER=1
+ARCHS_SUPPORTED="amd64 arm64"
+
+case "${HOST_ARCH}" in
+    amd64) RIVER_ARCH="x86_64" ;;
+    arm64) RIVER_ARCH="aarch64" ;;
+    *) RIVER_ARCH="" ;;
+esac
+
+if [ -n "${RIVER_ARCH}" ]; then
+    get_website "https://github.com/riverai-org/river-pilot/releases/latest/download/latest.json"
+fi
+
+if [ "${ACTION}" != "prettylist" ] && [ -n "${RIVER_ARCH}" ]; then
+    BUILD_TS=$(jq -r '.build_timestamp // empty' "${CACHE_FILE}" 2>/dev/null)
+    BUILD_ID=$(jq -r '.build_id // empty' "${CACHE_FILE}" 2>/dev/null)
+    if [[ "${BUILD_TS}" =~ ^[0-9]+$ ]] && [[ "${BUILD_ID}" == *-* ]]; then
+        BUILD_HASH="${BUILD_ID#*-}"
+        VERSION_PUBLISHED="0.0.0.$(date -u -d "@${BUILD_TS}" '+%Y%m%d.%H%M%S')+g${BUILD_HASH}-1"
+        URL="https://github.com/riverai-org/river-pilot/releases/latest/download/River-Pilot-linux-${RIVER_ARCH}.deb"
+    fi
+fi
+
+PRETTY_NAME="River Pilot"
+WEBSITE="https://river.ai/pilot"
+SUMMARY="Desktop harness for teams of coding agents that keep working while you're away."

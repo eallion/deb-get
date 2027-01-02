@@ -72,6 +72,7 @@ sudo deb-get upgrade
 | `qoder-cn` | [qoder.cn](https://qoder.cn) | `sudo deb-get install qoder-cn` |
 | `qoder-cn-ide` | [qoder.cn](https://qoder.cn) | `sudo deb-get install qoder-cn-ide` |
 | `qoder-ide` | [qoder.com](https://qoder.com) | `sudo deb-get install qoder-ide` |
+| `river-pilot` | [river.ai/pilot](https://river.ai/pilot) | `sudo deb-get install river-pilot` |
 | `soundcraft` | [storytold/soundcraft](https://github.com/storytold/soundcraft) | `sudo deb-get install soundcraft` |
 | `stashwick` | [wolgy/Stashwick](https://github.com/wolgy/Stashwick) | `sudo deb-get install stashwick` |
 | `stencilcraft-nightly` | [storytold/stencilcraft](https://github.com/storytold/stencilcraft) | `sudo deb-get install stencilcraft-nightly` |
@@ -301,6 +302,14 @@ echo 'DEBGET_TOKEN=ghp_你的GitHubToken' | sudo tee /etc/environment
 * **安装方式**：
   ```bash
   sudo deb-get install zcode
+  ```
+
+### 13. River Pilot：GitHub Release 与 latest.json 构建号
+* **来源**：GitHub [riverai-org/river-pilot](https://github.com/riverai-org/river-pilot)，官方页面 `https://river.ai/pilot`。通过 `releases/latest/download` 获取 `.deb`，支持 `amd64`（x86_64）与 `arm64`（aarch64）。
+* **版本处理**：deb 实际 `Version` 为 `0.0.0.<YYYYMMDD>.<HHMMSS>+g<hash>-1`，由 Release 资产 `latest.json` 的 `build_timestamp` 与 `build_id` 计算，确保与已安装版本精确匹配。
+* **安装方式**：
+  ```bash
+  sudo deb-get install river-pilot
   ```
 ---
 
